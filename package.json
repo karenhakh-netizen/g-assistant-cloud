@@ -1,0 +1,7 @@
+{
+  "name":"g-assistant-cloud-v1.1.7",
+  "private":true,
+  "scripts":{"dev":"tsx watch src/main.ts","start":"node dist/main.js","build":"tsc","prisma:generate":"prisma generate","prisma:migrate":"prisma migrate deploy"},
+  "dependencies":{"@prisma/client":"^6.13.0","bcryptjs":"^3.0.2","cors":"^2.8.5","express":"^5.1.0","helmet":"^8.1.0","jsonwebtoken":"^9.0.2","express-rate-limit":"^8.0.1","ws":"^8.18.3"},
+  "devDependencies":{"@types/express":"^5.0.3","@types/jsonwebtoken":"^9.0.10","@types/node":"^24.3.0","@types/ws":"^8.18.1","prisma":"^6.13.0","tsx":"^4.20.3","typescript":"^5.9.2"}
+}

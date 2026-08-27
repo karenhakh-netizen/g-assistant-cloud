@@ -1,0 +1,59 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+enum AccountType { PERSONAL ORGANIZATION }
+enum DeviceStatus { PENDING ACTIVE DENIED REVOKED }
+model Account {
+ id String @id @default(cuid())
+ accountType AccountType
+ displayName String
+ email String?
+ login String @unique
+ passwordHash String
+ agentName String
+ twoFactorEnabled Boolean @default(false)
+ twoFactorSecret String?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ devices Device[]
+ refreshTokens RefreshToken[]
+ auditLogs AuditLog[]
+}
+model Device {
+ id String @id @default(cuid())
+ accountId String
+ account Account @relation(fields:[accountId],references:[id],onDelete:Cascade)
+ deviceId String
+ fingerprint String
+ name String
+ type String
+ status DeviceStatus @default(PENDING)
+ isPrimary Boolean @default(false)
+ permissions Json @default("{}")
+ lastSeenAt DateTime?
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ @@unique([accountId,deviceId])
+ @@index([accountId,status])
+}
+model RefreshToken {
+ id String @id @default(cuid())
+ accountId String
+ account Account @relation(fields:[accountId],references:[id],onDelete:Cascade)
+ tokenHash String
+ deviceId String
+ expiresAt DateTime
+ revokedAt DateTime?
+ createdAt DateTime @default(now())
+ @@index([accountId,deviceId])
+}
+model AuditLog {
+ id String @id @default(cuid())
+ accountId String
+ account Account @relation(fields:[accountId],references:[id],onDelete:Cascade)
+ actorDeviceId String?
+ action String
+ targetDeviceId String?
+ metadata Json?
+ createdAt DateTime @default(now())
+ @@index([accountId,createdAt])
+}
